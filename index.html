@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="screen-orientation" content="landscape" />
+  <title>MAX THEFT AUTO — Max City</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306634f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900' font-style='italic' font-size='26'%3EMTA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css?v=11" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Speed-lines appear ONLY on NITRO boost or >235 km/h! -->
+  <div id="speed-lines" class="speed-lines"></div>
+
+  <!-- Mobile portrait hint -->
+  <div class="rotate-hint">Rotate phone to <b>Landscape</b></div>
+
+  <!-- Clean Title Overlay -->
+  <div id="title-overlay" class="overlay">
+    <div class="title-card">
+      <div class="title-left">
+        <div class="title-kicker">OPEN-WORLD INDIAN CITY</div>
+        <h1 class="title-logo">MAX<span>THEFT</span> AUTO</h1>
+        <p class="title-sub">City grid • Ring Road • NH-48 Highway • Village</p>
+      </div>
+      <div class="title-right">
+        <button id="btn-play" class="cta-btn">PLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Menu / Pause Drawer (all secondary options live here — zero HUD clutter!) -->
+  <div id="pause-overlay" class="overlay pause-overlay">
+    <div class="pause-card">
+      <div class="pause-head">
+        <h2>MENU</h2>
+        <span id="car-badge" class="badge coral">BMW M4 Competition</span>
+      </div>
+      <div class="pause-actions">
+        <button id="btn-resume" class="cta-btn span2">RESUME</button>
+        <button id="btn-race" class="pill-btn accent">Sprint Race</button>
+        <button id="btn-job" class="pill-btn accent">Job</button>
+        <button id="btn-car" class="pill-btn">Switch Car</button>
+        <button id="btn-tod" class="pill-btn">Sky: Golden Hour</button>
+        <button id="btn-lights" class="pill-btn">Lights: Auto</button>
+        <button id="btn-mute" class="pill-btn">Sound: On</button>
+        <button id="btn-reset-car" class="pill-btn">Reset Car</button>
+        <button id="btn-quality" class="pill-btn">Quality: High</button>
+        <button id="btn-motion" class="pill-btn">Motion: Full</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Clean Landscape HUD -->
+  <div id="hud">
+    <!-- Top Left: Compact Radar Minimap -->
+    <div class="hud-tl">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="144" height="144"></canvas>
+        <div class="minimap-footer">
+          <span id="surface-tag">TARMAC</span>
+          <span id="fps-tag">60</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: Race / Skill / Event Notification -->
+    <div class="hud-tc">
+      <div id="race-hud" class="race-hud">
+        <span id="race-cp">CP 1/14</span>
+        <span id="race-time" class="race-time">00:00.00</span>
+      </div>
+      <div id="mission-hud" class="mission-hud">
+        <span id="mission-label" class="mission-label">JOB</span>
+        <span id="mission-time" class="mission-time">--</span>
+      </div>
+      <div id="skill-box" class="skill-box">
+        <span id="skill-label" class="skill-label">DRIFT</span>
+        <span id="skill-points" class="skill-points">0</span>
+        <span id="skill-mult" class="skill-mult">×1</span>
+        <div class="skill-track"><div id="skill-bar" class="skill-bar"></div></div>
+      </div>
+      <div id="event-banner" class="event-banner">
+        <div id="banner-title" class="banner-title"></div>
+        <div id="banner-sub" class="banner-sub"></div>
+      </div>
+    </div>
+
+    <!-- Top Right: ONLY 3 Essential Crisp Buttons (zero clutter!) -->
+    <div class="hud-tr">
+      <div class="wanted-wrap">
+        <div id="wanted-stars" class="wanted-stars">☆☆☆☆☆</div>
+        <div id="cash-val" class="cash-val">₹0</div>
+      </div>
+      <button id="btn-full" class="q-btn" title="Fullscreen">⛶</button>
+      <button id="btn-cam" class="q-btn" title="Camera">Cam</button>
+      <button id="btn-pause" class="q-btn menu-btn" title="Menu">☰</button>
+    </div>
+
+    <!-- Bottom Center: Glowing Engine START/STOP + Compact Speedometer/RPM -->
+    <div class="hud-speed">
+      <button id="btn-ignition" class="ign-btn off" title="Start / Stop Engine (E)">
+        <span class="ign-dot"></span>
+        <span id="ign-text">START</span>
+      </button>
+      <div class="speedo-stack">
+        <div class="speedo">
+          <svg viewBox="0 0 180 120" class="rpm-svg">
+            <path d="M 22 104 A 74 74 0 1 1 158 104" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="10" stroke-linecap="round" />
+            <path id="rpm-arc" d="M 22 104 A 74 74 0 1 1 158 104" fill="none" stroke="#00e5ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="292" stroke-dashoffset="292" />
+          </svg>
+          <div class="speed-center">
+            <div id="speed-val" class="speed-val">000</div>
+            <div class="speed-unit">KM/H</div>
+          </div>
+          <div id="gear-val" class="gear-val">P</div>
+        </div>
+        <div class="boost-row">
+          <span>NOS</span>
+          <div class="boost-track"><div id="boost-fill" class="boost-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instant-Response Mobile Landscape Touch Controls (Realistic Perforated Metallic Pedals!) -->
+    <div id="touch-controls" class="touch-controls">
+      <div id="steer-pad" class="tch-left-cluster">
+        <button id="tch-left" class="tch-btn steer" aria-label="Steer Left">
+          <svg viewBox="0 0 24 24" class="steer-ico"><path d="M15.5 4.5L7.5 12l8 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="tch-right" class="tch-btn steer" aria-label="Steer Right">
+          <svg viewBox="0 0 24 24" class="steer-ico"><path d="M8.5 4.5L16.5 12l-8 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="tch-right-cluster">
+        <div class="tch-aux-row">
+          <button id="btn-exit" class="tch-btn aux exit">EXIT</button>
+          <button id="tch-drift" class="tch-btn aux">DRIFT</button>
+          <button id="tch-boost" class="tch-btn aux boost">NOS</button>
+        </div>
+        <div class="tch-pedal-row">
+          <button id="tch-brake" class="tch-btn pedal brake" aria-label="Brake">
+            <svg viewBox="0 0 88 112" class="pedal-svg">
+              <defs>
+                <linearGradient id="pBackB" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8b94a0" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#5a6370" stop-opacity="0.82"/>
+                </linearGradient>
+                <linearGradient id="pPlateB" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f2f4f7"/>
+                  <stop offset="100%" stop-color="#d5dbe3"/>
+                </linearGradient>
+              </defs>
+              <rect x="6" y="14" width="76" height="90" rx="22" fill="url(#pBackB)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+              <path d="M18 36 Q18 30 24 30 L64 30 Q70 30 70 36 L68 78 Q67 90 56 90 L32 90 Q21 90 20 78 Z" fill="url(#pPlateB)"/>
+              <circle cx="29" cy="40" r="2.7" fill="#7d8692"/><circle cx="44" cy="41" r="2.7" fill="#7d8692"/><circle cx="59" cy="40" r="2.7" fill="#7d8692"/>
+              <circle cx="36" cy="50" r="2.7" fill="#7d8692"/><circle cx="52" cy="50" r="2.7" fill="#7d8692"/>
+              <circle cx="29" cy="60" r="2.7" fill="#7d8692"/><circle cx="44" cy="60" r="2.7" fill="#7d8692"/><circle cx="59" cy="60" r="2.7" fill="#7d8692"/>
+              <rect x="26" y="69" width="36" height="4.2" rx="2.1" fill="#7d8692"/>
+              <rect x="27" y="76" width="34" height="4.2" rx="2.1" fill="#7d8692"/>
+              <rect x="29" y="83" width="30" height="4.0" rx="2.0" fill="#7d8692"/>
+            </svg>
+          </button>
+          <button id="tch-gas" class="tch-btn pedal gas" aria-label="Gas">
+            <svg viewBox="0 0 92 148" class="pedal-svg">
+              <defs>
+                <linearGradient id="pBackG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8b94a0" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#5a6370" stop-opacity="0.82"/>
+                </linearGradient>
+                <linearGradient id="pPlateG" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f2f4f7"/>
+                  <stop offset="100%" stop-color="#d5dbe3"/>
+                </linearGradient>
+              </defs>
+              <rect x="5" y="6" width="82" height="136" rx="26" fill="url(#pBackG)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+              <path d="M27 22 Q27 16 33 16 L66 16 Q72 16 72 22 L72 120 Q72 128 64 128 L25 128 Q17 128 17 120 L17 94 Q17 86 24 83 Q27 81 27 76 Z" fill="url(#pPlateG)"/>
+              <circle cx="38" cy="28" r="2.8" fill="#7d8692"/><circle cx="60" cy="28" r="2.8" fill="#7d8692"/>
+              <circle cx="49" cy="39" r="2.8" fill="#7d8692"/>
+              <circle cx="38" cy="50" r="2.8" fill="#7d8692"/><circle cx="60" cy="50" r="2.8" fill="#7d8692"/>
+              <circle cx="49" cy="61" r="2.8" fill="#7d8692"/>
+              <circle cx="38" cy="72" r="2.8" fill="#7d8692"/><circle cx="60" cy="72" r="2.8" fill="#7d8692"/>
+              <circle cx="49" cy="83" r="2.8" fill="#7d8692"/>
+              <circle cx="38" cy="94" r="2.8" fill="#7d8692"/><circle cx="60" cy="94" r="2.8" fill="#7d8692"/>
+              <rect x="24" y="103" width="42" height="4.4" rx="2.2" fill="#7d8692"/>
+              <rect x="24" y="111" width="42" height="4.4" rx="2.2" fill="#7d8692"/>
+              <rect x="24" y="119" width="42" height="4.4" rx="2.2" fill="#7d8692"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local vendored Three.js r160.1 (works 100% offline) -->
+  <div id="build-stamp" class="build-stamp">MAX THEFT AUTO • City build v1.0</div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/math.js?v=11"></script>
+  <script src="js/worldData.js?v=11"></script>
+  <script src="js/textures.js?v=11"></script>
+  <script src="js/audio.js?v=11"></script>
+  <script src="js/glbLoader.js?v=11"></script>
+  <script src="js/carModel.js?v=11"></script>
+  <script src="js/physics.js?v=11"></script>
+  <script src="js/worldBuilder.js?v=11"></script>
+  <script src="js/peds.js?v=11"></script>
+  <script src="js/police.js?v=11"></script>
+  <script src="js/missions.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
+</body>
+</html>
